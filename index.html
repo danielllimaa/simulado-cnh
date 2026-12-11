@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulado CNH</title>
+<meta name="description" content="Simulado da prova teórica do Detran: 30 questões, 20 acertos para passar, treino por matéria e revisão dos erros.">
+<meta name="theme-color" content="#15171b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: treinador direto, sem enfeite — falta pouco, vamos passar.
+   IDEA: a própria placa de trânsito e o cartão de prova do Detran.
+   PICTURE: placa grande com a contagem de dias e o placar do último simulado.
+   COLOUR/TYPE: asfalto, amarelo de placa, verde "siga", vermelho "pare"; Overpass (letra de rodovia).
+   LAYOUT: uma coluna, botões grandes para o polegar. */
+:root{--asf:#15171b;--asf2:#23262d;--ink:#15171b;--bg:#f4f3ef;--card:#fff;--ln:#dedbd3;--mute:#6b6860;--am:#ffc928;--vd:#0f8a4b;--vm:#d1342b;--az:#1f5fbf}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{background:var(--asf);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.top b{font-weight:800;letter-spacing:-.01em;flex:1}
+.top .vol{background:none;border:0;color:#fff;font-weight:600;padding:8px 4px;min-height:44px}
+.top .tempo{font-variant-numeric:tabular-nums;font-weight:800;background:var(--am);color:var(--asf);padding:4px 10px;border-radius:6px}
+main{max-width:680px;margin:0 auto;padding:18px 16px 40px}
+.placa{background:var(--am);border-radius:22px;padding:22px;position:relative;box-shadow:0 0 0 5px var(--bg),0 0 0 9px var(--asf);margin:10px 4px 26px}
+.placa small{font-weight:600;font-size:15px}
+.placa .dias{font-size:clamp(64px,22vw,110px);font-weight:800;line-height:.9;letter-spacing:-.04em;margin:6px 0 2px}
+.placa p{margin:6px 0 0;font-size:16px}
+.placa .ult{display:flex;gap:18px;margin-top:16px;padding-top:14px;border-top:2px solid rgba(21,23,27,.2);flex-wrap:wrap}
+.placa .ult div b{display:block;font-size:26px;font-weight:800;line-height:1}
+.placa .ult div span{font-size:14px}
+h2{font-size:22px;margin:26px 0 10px;letter-spacing:-.01em}
+.bt{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 16px;border-radius:14px;border:0;background:var(--card);box-shadow:0 1px 0 var(--ln),0 0 0 1px var(--ln) inset;text-align:left;margin-bottom:10px}
+.bt i{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:var(--asf)}
+.bt span{flex:1}.bt span b{display:block;font-weight:800}.bt span small{color:var(--mute);font-size:14px}
+.bt.forte{background:var(--asf);color:#fff;box-shadow:none}.bt.forte i{background:var(--am);color:var(--asf)}.bt.forte small{color:#c9c6bf}
+.bt:focus-visible,.op:focus-visible{outline:3px solid var(--az);outline-offset:2px}
+.barra{height:8px;border-radius:9px;background:#e6e3db;overflow:hidden;margin-top:6px}.barra b{display:block;height:100%;background:var(--vd)}
+.q{background:var(--card);border-radius:18px;padding:20px 18px;box-shadow:0 0 0 1px var(--ln) inset}
+.q .meta{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.q h3{font-size:20px;line-height:1.35;margin:0 0 16px;font-weight:600}
+.op{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:2px solid var(--ln);background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:10px;min-height:52px;font-size:17px}
+.op em{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.op.sel{border-color:var(--az);background:#eef3fc}.op.sel em{background:var(--az);border-color:var(--az);color:#fff}
+.op.ok{border-color:var(--vd);background:#e8f5ee}.op.ok em{background:var(--vd);border-color:var(--vd);color:#fff}
+.op.no{border-color:var(--vm);background:#fcecea}.op.no em{background:var(--vm);border-color:var(--vm);color:#fff}
+.op:disabled{cursor:default;color:var(--ink)}
+.exp{margin-top:6px;padding:12px 14px;border-radius:12px;background:#fff8dc;border:1px solid #f0dc8c;font-size:16px}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav button{flex:1;min-height:52px;border-radius:12px;border:0;font-weight:800;background:var(--asf);color:#fff}
+.nav button.sec{background:#e6e3db;color:var(--ink)}
+.nav button:disabled{opacity:.4}
+.grade{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:16px 0}
+.grade button{aspect-ratio:1;border-radius:8px;border:2px solid var(--ln);background:#fff;font-weight:800;font-size:13px;padding:0;min-height:30px}
+.grade button.r{background:#dfe8f7;border-color:#b9cbea}.grade button.at{border-color:var(--asf)}
+.grade button.ok{background:var(--vd);border-color:var(--vd);color:#fff}.grade button.no{background:var(--vm);border-color:var(--vm);color:#fff}
+@media(max-width:400px){.grade{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.res{border-radius:22px;padding:24px 20px;color:#fff;text-align:center;margin-bottom:16px}
+.res.pass{background:var(--vd)}.res.fail{background:var(--vm)}
+.res .nota{font-size:clamp(64px,22vw,96px);font-weight:800;line-height:1;letter-spacing:-.04em}
+.res p{margin:8px 0 0;font-size:17px}
+.mods{display:grid;gap:8px;margin-bottom:12px}
+.mods div{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 0 0 1px var(--ln) inset;font-size:15px}
+.mods div b{float:right}
+.resumo{background:#fff;border-radius:16px;padding:6px 16px;box-shadow:0 0 0 1px var(--ln) inset;margin-bottom:14px}
+.resumo h3{font-size:18px;margin:14px 0 6px}
+.resumo table{width:100%;border-collapse:collapse;font-size:16px;margin-bottom:10px}
+.resumo td{padding:8px 4px;border-top:1px solid #eeebe4;vertical-align:top}
+.resumo td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+.aviso{font-size:14px;color:var(--mute);margin-top:22px}
+.vazio{text-align:center;padding:40px 10px;color:var(--mute)}
+.dlg{position:fixed;inset:0;background:rgba(21,23,27,.55);display:grid;place-items:center;padding:20px;z-index:10}
+.dlg div{background:#fff;border-radius:18px;padding:22px;max-width:420px;width:100%}
+.dlg h3{margin:0 0 8px}.dlg p{margin:0 0 16px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.q,.res,.placa{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<header class="top" id="top"><b>Simulado CNH</b></header>
+<main id="app"><p class="vazio">Carregando…</p></main>
+<script src="questoes.js"></script>
+<script>
+{
+const MOD={L:'Legislação de trânsito',D:'Direção defensiva',P:'Primeiros socorros',A:'Meio ambiente e cidadania',M:'Mecânica básica'};
+const DIST={L:14,D:8,P:3,A:3,M:2};             // 30 questões
+const APROVA=20, MIN=60;
+const PROVA_DIA=[2026,11,15];                  // 15/12/2026 (mês começa em 0)
+const app=document.getElementById('app'),top=document.getElementById('top');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const embaralha=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ID=QUESTOES.map((q,i)=>i);
+// ---- dados guardados no aparelho
+const ler=(k,p)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):p}catch(e){return p}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let erros=new Set(ler('cnh_erros',[])), hist=ler('cnh_hist',[]), acertosQ=ler('cnh_acertos',{});
+const salvarErros=()=>gravar('cnh_erros',[...erros]);
+function marca(id,certo){if(certo){acertosQ[id]=(acertosQ[id]||0)+1;if(acertosQ[id]>=2)erros.delete(id)}else{erros.add(id);acertosQ[id]=0}salvarErros();gravar('cnh_acertos',acertosQ)}
+// ---- monta questão com alternativas embaralhadas
+const monta=id=>{const q=QUESTOES[id];return {id,q,ord:embaralha([0,1,2,3]),resp:null}};
+let estado=null,relogio=null;
+function topo(titulo,extra=''){top.innerHTML=`<button class="vol" id="vol" aria-label="Voltar">‹ Início</button><b>${esc(titulo)}</b>${extra}`;document.getElementById('vol').onclick=()=>{if(estado&&estado.tipo==='prova'&&!estado.fim){confirma('Sair da prova?','O simulado em andamento será perdido.',inicio)}else inicio()}}
+function confirma(t,p,sim){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="dialog" aria-modal="true"><h3>${esc(t)}</h3><p>${esc(p)}</p><div class="nav"><button class="sec" id="dn">Continuar</button><button id="ds">Sair</button></div></div>`;document.body.append(d);d.querySelector('#dn').onclick=()=>d.remove();d.querySelector('#ds').onclick=()=>{d.remove();sim()}}
+// ---- INÍCIO
+function inicio(){
+  clearInterval(relogio);estado=null;top.innerHTML='<b>Simulado CNH</b>';scrollTo(0,0);
+  const h=new Date(),hoje=new Date(h.getFullYear(),h.getMonth(),h.getDate()),dia=new Date(...PROVA_DIA);
+  const faltam=Math.round((dia-hoje)/864e5);
+  const ult=hist[hist.length-1],aprov=hist.filter(x=>x.n>=APROVA).length;
+  const media=hist.length?Math.round(hist.slice(-5).reduce((s,x)=>s+x.n,0)/Math.min(5,hist.length)*10)/10:null;
+  app.innerHTML=`
+  <section class="placa">
+    <small>${faltam>0?'Faltam para a prova (15/12)':faltam===0?'A prova é hoje':'Prova de 15/12'}</small>
+    <div class="dias">${faltam>0?faltam+(faltam===1?' dia':' dias'):faltam===0?'Hoje':'Feita'}</div>
+    <p>30 questões · <b>20 acertos</b> para passar · 60 minutos</p>
+    <div class="ult">
+      <div><b>${ult?ult.n+'/30':'–'}</b><span>último simulado</span></div>
+      <div><b>${media??'–'}</b><span>média dos últimos 5</span></div>
+      <div><b>${aprov}/${hist.length}</b><span>simulados aprovados</span></div>
+    </div>
+  </section>
+  <button class="bt forte" id="bProva"><i>30</i><span><b>Fazer a prova completa</b><small>Igual à do Detran: 30 questões, 60 minutos, resultado no fim</small></span></button>
+  <button class="bt" id="bErros"><i style="background:var(--vm)">${erros.size}</i><span><b>Revisar meus erros</b><small>${erros.size?'Questões que você errou. Sai da lista depois de acertar 2 vezes':'Nenhum erro guardado ainda'}</small></span></button>
+  <button class="bt" id="bRes"><i style="background:var(--az)">!</i><span><b>Resumo do que mais cai</b><small>Pontos, velocidades, telefones e as infrações campeãs</small></span></button>
+  <h2>Treinar por matéria</h2>
+  ${Object.entries(MOD).map(([k,n])=>{const tot=ID.filter(i=>QUESTOES[i].m===k),dom=tot.filter(i=>(acertosQ[i]||0)>=1).length;
+    return `<button class="bt" data-m="${k}"><i>${k}</i><span><b>${n}</b><small>${tot.length} questões · você já acertou ${dom}</small><div class="barra"><b style="width:${Math.round(dom/tot.length*100)}%"></b></div></span></button>`}).join('')}
+  <p class="aviso">Questões escritas com base no Código de Trânsito Brasileiro atualizado (Lei 14.071/2020) e na Resolução Contran 1.020/2025. Não são as questões oficiais do banco nacional, mas cobram os mesmos assuntos. Seu progresso fica salvo só neste aparelho.</p>`;
+  document.getElementById('bProva').onclick=prova;
+  document.getElementById('bErros').onclick=()=>erros.size&&treino([...erros],'Meus erros');
+  document.getElementById('bRes').onclick=resumo;
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>treino(ID.filter(i=>QUESTOES[i].m===b.dataset.m),MOD[b.dataset.m]));
+}
+// ---- PROVA COMPLETA
+function prova(){
+  const ids=[];for(const [m,n] of Object.entries(DIST)){const pool=ID.filter(i=>QUESTOES[i].m===m);
+    const pesos=embaralha(pool).sort((a,b)=>(erros.has(b)?1:0)-(erros.has(a)?1:0)); // erros têm mais chance
+    ids.push(...embaralha(pesos.slice(0,Math.min(pool.length,n+2))).slice(0,n))}
+  estado={tipo:'prova',itens:embaralha(ids).map(monta),i:0,fim:false,ate:Date.now()+MIN*6e4};
+  topo('Prova','<span class="tempo" id="tempo">60:00</span>');
+  relogio=setInterval(()=>{const r=Math.max(0,estado.ate-Date.now()),t=document.getElementById('tempo');
+    if(t)t.textContent=String(Math.floor(r/6e4)).padStart(2,'0')+':'+String(Math.floor(r/1e3)%60).padStart(2,'0');if(r<=0){clearInterval(relogio);entregar()}},1000);
+  desenhaProva();
+}
+function desenhaProva(){
+  const e=estado,it=e.itens[e.i],resp=e.itens.filter(x=>x.resp!==null).length;
+  app.innerHTML=`<div class="q"><div class="meta"><span>Questão ${e.i+1} de 30</span><span>${esc(MOD[it.q.m])}</span></div>
+    <h3>${esc(it.q.q)}</h3>
+    ${it.ord.map((o,k)=>`<button class="op ${it.resp===o?'sel':''}" data-o="${o}"><em>${'ABCD'[k]}</em><span>${esc(it.q.o[o])}</span></button>`).join('')}
+    <div class="nav"><button class="sec" id="ant" ${e.i===0?'disabled':''}>Anterior</button><button id="prox">${e.i===29?'Entregar':'Próxima'}</button></div></div>
+    <div class="grade" aria-label="Ir para a questão">${e.itens.map((x,k)=>`<button data-k="${k}" class="${x.resp!==null?'r':''} ${k===e.i?'at':''}">${k+1}</button>`).join('')}</div>
+    <div class="nav"><button class="sec" id="entr">Entregar prova (${resp}/30 respondidas)</button></div>`;
+  app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{it.resp=+b.dataset.o;if(e.i<29){e.i++;desenhaProva();scrollTo(0,0)}else desenhaProva()});
+  app.querySelectorAll('.grade button').forEach(b=>b.onclick=()=>{e.i=+b.dataset.k;desenhaProva()});
+  document.getElementById('ant').onclick=()=>{e.i--;desenhaProva()};
+  document.getElementById('prox').onclick=()=>{if(e.i<29){e.i++;desenhaProva();scrollTo(0,0)}else pedeEntrega()};
+  document.getElementById('entr').onclick=pedeEntrega;
+}
+function pedeEntrega(){const f=estado.itens.filter(x=>x.resp===null).length;f?confirma('Entregar a prova?',`Ainda faltam ${f} questões sem resposta. Elas contam como erradas.`,entregar):entregar()}
+function entregar(){
+  clearInterval(relogio);const e=estado;e.fim=true;let n=0;const pm={};
+  e.itens.forEach(x=>{const c=x.resp===0;if(c)n++;marca(x.id,c);pm[x.q.m]=pm[x.q.m]||[0,0];pm[x.q.m][1]++;if(c)pm[x.q.m][0]++});
+  const min=Math.round((Date.now()-(e.ate-MIN*6e4))/6e4);
+  hist.push({n,d:Date.now()});gravar('cnh_hist',hist.slice(-50));
+  topo('Resultado');scrollTo(0,0);
+  const pass=n>=APROVA;
+  app.innerHTML=`<section class="res ${pass?'pass':'fail'}"><div class="nota">${n}/30</div><p><b>${pass?'Aprovado!':'Reprovado'}</b> · ${pass?'passou com folga de '+(n-APROVA):'faltaram '+(APROVA-n)} ${pass?(n-APROVA===1?'questão':'questões'):(APROVA-n===1?'acerto':'acertos')} · ${min} min</p></section>
+  <div class="mods">${Object.keys(DIST).map(m=>`<div>${esc(MOD[m])}<b>${pm[m]?pm[m][0]:0}/${pm[m]?pm[m][1]:0}</b></div>`).join('')}</div>
+  <div class="nav"><button id="novo">Nova prova</button><button class="sec" id="ini">Início</button></div>
+  <h2>Correção</h2><div class="grade">${e.itens.map((x,k)=>`<button data-k="${k}" class="${x.resp===0?'ok':'no'}">${k+1}</button>`).join('')}</div>
+  <div id="corr"></div>`;
+  const corr=k=>{const x=e.itens[k];document.getElementById('corr').innerHTML=`<div class="q"><div class="meta"><span>Questão ${k+1}</span><span>${esc(MOD[x.q.m])}</span></div><h3>${esc(x.q.q)}</h3>
+    ${x.ord.map((o,j)=>`<button class="op ${o===0?'ok':x.resp===o?'no':''}" disabled><em>${'ABCD'[j]}</em><span>${esc(x.q.o[o])}</span></button>`).join('')}
+    ${x.resp===null?'<p class="exp">Você não respondeu esta.</p>':''}<p class="exp">${esc(x.q.e)}</p></div>`};
+  app.querySelectorAll('.grade button').forEach(b=>b.onclick=()=>{corr(+b.dataset.k);document.getElementById('corr').scrollIntoView({behavior:'smooth'})});
+  const pe=e.itens.findIndex(x=>x.resp!==0);corr(pe<0?0:pe);
+  document.getElementById('novo').onclick=prova;document.getElementById('ini').onclick=inicio;
+}
+// ---- TREINO (resposta na hora)
+function treino(ids,titulo){
+  estado={tipo:'treino',itens:embaralha(ids).map(monta),i:0,ok:0,feitas:0};topo(titulo);desenhaTreino();
+}
+function desenhaTreino(){
+  const e=estado;if(e.i>=e.itens.length){topo('Fim do treino');app.innerHTML=`<section class="res ${e.ok/e.feitas>=2/3?'pass':'fail'}"><div class="nota">${e.ok}/${e.feitas}</div><p>${e.ok/e.feitas>=2/3?'Muito bem! Acima da nota de corte.':'Abaixo da nota de corte (2/3). Repita, que fixa.'}</p></section><div class="nav"><button id="ini">Início</button></div>`;document.getElementById('ini').onclick=inicio;return}
+  const it=e.itens[e.i];
+  app.innerHTML=`<div class="q"><div class="meta"><span>${e.i+1} de ${e.itens.length}</span><span>Acertos: ${e.ok}/${e.feitas}</span></div><h3>${esc(it.q.q)}</h3>
+    ${it.ord.map((o,k)=>`<button class="op" data-o="${o}"><em>${'ABCD'[k]}</em><span>${esc(it.q.o[o])}</span></button>`).join('')}<div id="fb"></div></div>`;
+  app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+    if(it.resp!==null)return;it.resp=+b.dataset.o;const c=it.resp===0;e.feitas++;if(c)e.ok++;marca(it.id,c);
+    app.querySelectorAll('.op').forEach(x=>{x.disabled=true;if(+x.dataset.o===0)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    document.getElementById('fb').innerHTML=`<p class="exp"><b>${c?'Certo!':'Errou.'}</b> ${esc(it.q.e)}</p><div class="nav"><button id="seg">${e.i+1<e.itens.length?'Próxima':'Ver resultado'}</button></div>`;
+    const s=document.getElementById('seg');s.onclick=()=>{e.i++;desenhaTreino();scrollTo(0,0)};s.focus({preventScroll:true});s.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+// ---- RESUMO
+function resumo(){
+  topo('Resumo');scrollTo(0,0);
+  const t=(h,linhas)=>`<h3>${h}</h3><table>${linhas.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+  app.innerHTML=`<div class="resumo">
+  ${t('Pontos e multas (art. 258 e 259)',[['Gravíssima','7 pontos'],['Grave','5 pontos'],['Média','4 pontos'],['Leve','3 pontos']])}
+  ${t('Suspensão em 12 meses (art. 261)',[['Sem nenhuma gravíssima','40 pontos'],['Com 1 gravíssima','30 pontos'],['Com 2 ou mais gravíssimas','20 pontos']])}
+  ${t('Velocidade sem placa (art. 61)',[['Via local','30 km/h'],['Via coletora','40 km/h'],['Via arterial','60 km/h'],['Trânsito rápido','80 km/h'],['Rodovia pista dupla (carro e moto)','110 km/h'],['Rodovia pista simples (carro e moto)','100 km/h'],['Ônibus e caminhões em rodovia','90 km/h'],['Estrada de terra','60 km/h'],['Mínima','metade da máxima']])}
+  ${t('Excesso de velocidade (art. 218)',[['Até 20% acima','média'],['De 20% a 50%','grave'],['Mais de 50%','gravíssima x3 + suspensão']])}
+  ${t('As gravíssimas que mais caem',[['Álcool ou recusa do bafômetro','x10 + 12 meses suspenso'],['Racha','x10 + suspensão'],['Ultrapassar em faixa contínua','x5'],['Omissão de socorro','x5 + suspensão'],['Dirigir sem CNH','x3'],['Andar no acostamento ou calçada','x3'],['Celular na mão, sinal vermelho, pedestre na faixa','gravíssima'],['Vaga de idoso ou PcD, criança sem cadeirinha','gravíssima'],['Moto sem capacete, criança menor de 10 na moto','gravíssima + suspensão']])}
+  ${t('Outras que confundem',[['Sem cinto de segurança','grave'],['Mudar de faixa sem seta','grave'],['Estacionar na calçada ou em fila dupla','grave'],['Fone de ouvido','média'],['Lixo pela janela','média'],['Banguela na descida','média'],['Buzina das 22h às 6h','leve'],['Farol alto em via iluminada','leve'],['Estacionar de 50 cm a 1 m do meio-fio','leve']])}
+  ${t('Prioridade e sinais',[['Quem manda mais','agente > semáforo > placas'],['Cruzamento sem sinal','quem vem pela direita'],['Rotatória','quem já está nela'],['Apito: 1 breve / 2 breves / 1 longo','siga / pare / diminua'],['Placa octogonal','parada obrigatória'],['Linha amarela / branca','sentidos opostos / mesmo sentido']])}
+  ${t('Habilitação',[['Permissão para Dirigir','1 ano, sem grave/gravíssima'],['Renovação até 49 anos','10 anos'],['De 50 a 69 anos','5 anos'],['70 anos ou mais','3 anos'],['Categoria B','até 3.500 kg e 8 lugares'],['Reabilitação após cassação','2 anos']])}
+  ${t('Telefones de emergência',[['SAMU','192'],['Bombeiros','193'],['Polícia Militar','190'],['Polícia Rodoviária Federal','191']])}
+  ${t('Direção defensiva',[['5 elementos','conhecimento, atenção, previsão, decisão, habilidade'],['6 condições adversas','luz, tempo, via, trânsito, veículo, condutor'],['Distância do carro da frente','2 segundos (mais na chuva)'],['Neblina','farol baixo'],['Ofuscado à noite','olhe o bordo direito'],['Sulco mínimo do pneu','1,6 mm']])}
+  </div><div class="nav"><button id="ini">Voltar ao início</button></div>`;
+  document.getElementById('ini').onclick=inicio;
+}
+inicio();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
